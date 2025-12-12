@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Новостной портал{% endblock %}
+
+{% block content %}
+<div class="search-form">
+    <form method="get" action="{% url 'news:article_list' %}">
+        <input 
+            type="text" 
+            name="q" 
+            placeholder="Поиск по заголовку..." 
+            value="{{ query }}"
+        >
+        <button type="submit">Найти</button>
+    </form>
+</div>
+
+{% if articles %}
+    <div class="article-list">
+        {% for article in articles %}
+            <article class="article-card">
+                <h2>
+                    <a href="{% url 'news:article_detail' article.pk %}">
+                        {{ article.title }}
+                    </a>
+                </h2>
+                <div class="article-meta">
+                    <span>👤 {{ article.author.get_full_name|default:article.author.username }}</span>
+                    <span>📅 {{ article.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="article-excerpt">
+                    {{ article.content|truncatewords:30 }}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if query %}&q={{ query }}{% endif %}">« Первая</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">‹ Предыдущая</a>
+            {% endif %}
+
+            <span class="current">
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Следующая ›</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Последняя »</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <div class="empty-state">
+        <p>{% if query %}По запросу "{{ query }}" новостей не найдено.{% else %}Новостей пока нет.{% endif %}</p>
+    </div>
+{% endif %}
+{% endblock %}
+
